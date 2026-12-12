@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from . import chapters, semantic, semantic_v2
+from . import chapters, semantic, semantic_api, semantic_v2
 from .data import Hadith, load
 
 logger = logging.getLogger(__name__)
@@ -99,9 +99,15 @@ def neighbors_enabled() -> bool:
 
 
 def semantic_backend():
-    """$SEMANTIC_BACKEND picks the bi-encoder leg: "v1" (MiniLM, default) or
-    "v2" (bge-m3, dual-language, chapter-aware; see core/semantic_v2.py)."""
-    if os.environ.get("SEMANTIC_BACKEND", "v1").strip().lower() == "v2":
+    """$SEMANTIC_BACKEND picks the bi-encoder leg: "v1" (MiniLM, default),
+    "v2" (bge-m3, dual-language, chapter-aware; see core/semantic_v2.py), or
+    "api:<tag>" (hosted query encoder over precomputed vectors, with local v2
+    fallback; see core/semantic_api.py)."""
+    value = os.environ.get("SEMANTIC_BACKEND", "v1").strip()
+    lowered = value.lower()
+    if lowered.startswith("api:"):
+        return semantic_api.backend(value.split(":", 1)[1])
+    if lowered == "v2":
         return semantic_v2
     return semantic
 

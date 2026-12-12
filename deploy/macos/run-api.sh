@@ -17,6 +17,11 @@ export RERANKER_NAME="${RERANKER_NAME:-minilm-l6}"
 export RERANKER_TOP_N="${RERANKER_TOP_N:-40}"
 # bge-m3 bi-encoder: knows "dua", "qunut", question phrasing; +0.5 s, +1.5 GB.
 # On torch < 2.6 it needs the safetensors weights (refs/pr/130), not the .bin.
+# Optional hosted embedding API (off by default): SEMANTIC_BACKEND=api:<tag>
+# uses the vectors from scripts/build_embeddings_api.py and embeds queries via
+# the provider in data/emb/<tag>/meta.json. Keys (VOYAGE_API_KEY,
+# COHERE_API_KEY, OPENAI_API_KEY) go in the env file above; a missing key,
+# timeout or API error falls back to local v2. See docs/embedding-api-eval.md.
 export SEMANTIC_BACKEND="${SEMANTIC_BACKEND:-v2}"
 # v2 extra legs: chapter-title match (needs chapters_*.npy from
 # scripts/build_chapter_embeddings.py) and near-duplicate narrations of the
